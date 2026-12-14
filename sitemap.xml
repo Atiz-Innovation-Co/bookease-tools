@@ -31,6 +31,11 @@
     <priority>0.9</priority>
   </url>
 
+  <url>
+    <loc>https://make.bookease.co/seara/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+
   <!-- Customer marketplace (cross-link from this domain) -->
   <url>
     <loc>https://bookease.co/</loc>
