@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>ตัวอย่างเว็บร้าน · bookease</title>
+<title>ตัวอย่างเว็บ · bookease</title>
 <link rel="icon" href="../../favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -75,7 +75,7 @@ h2{font:700 21px Anuphan;margin-bottom:10px}
 </style>
 </head>
 <body>
-<main class="wrap" id="app"><p class="busy">กำลังสร้างเว็บร้าน…</p></main>
+<main class="wrap" id="app"><p class="busy">กำลังสร้างเว็บ…</p></main>
 <script>
 const API = 'https://bookease-maps-report.atiz-cloudflare-account.workers.dev';
 const $ = (id) => document.getElementById(id);
@@ -136,24 +136,24 @@ function hoursRows(list) {
 }
 function shortAddress(a) { return (a || '').replace(/\s*\d{5}\s*$/, '').replace(/กรุงเทพมหานคร/, 'กรุงเทพฯ'); }
 
-function audit(d) {
+function audit(d, N = 'ร้าน', C = 'ลูกค้า') {
   const items = [];
   const primary = (d.types || []).find((t) => GOOD_TYPES[t]);
   const generic = !d.types || !d.types.length || !GOOD_TYPES[d.types[0]];
   items.push(generic
-    ? { s: 'fix', t: 'หมวดร้าน', d: `ตอนนี้เป็น "${esc(d.primaryType || 'ไม่ระบุ')}" ควรเป็นหมวดที่ลูกค้าค้น เช่น "${esc(primary ? GOOD_TYPES[primary] : 'ร้านเสริมสวย')}" เป็นหมวดหลัก` }
-    : { s: 'ok', t: 'หมวดร้าน', d: `"${esc(d.primaryType)}" ตรงกับคำที่ลูกค้าค้น` });
+    ? { s: 'fix', t: `หมวด${N}`, d: `ตอนนี้เป็น "${esc(d.primaryType || 'ไม่ระบุ')}" ควรเป็นหมวดที่${C}ค้น เช่น "${esc(primary ? GOOD_TYPES[primary] : N === 'คลินิก' ? 'คลินิกความงาม' : 'ร้านเสริมสวย')}" เป็นหมวดหลัก` }
+    : { s: 'ok', t: `หมวด${N}`, d: `"${esc(d.primaryType)}" ตรงกับคำที่${C}ค้น` });
   const soc = d.website ? socialName(d.website) : null;
-  items.push(!d.website ? { s: 'fix', t: 'เว็บไซต์', d: 'ยังไม่มีเว็บไซต์บน Google · ใส่หน้าเว็บร้านบน bookease.co' }
-    : soc ? { s: 'fix', t: 'เว็บไซต์', d: `ช่องเว็บไซต์เป็นแค่ ${esc(soc)} · ใส่หน้าเว็บร้านจริงแทน ลูกค้าเห็นเมนู ราคา รูป และกดติดต่อได้` }
+  items.push(!d.website ? { s: 'fix', t: 'เว็บไซต์', d: `ยังไม่มีเว็บไซต์บน Google · ใส่หน้าเว็บ${N}บน bookease.co` }
+    : soc ? { s: 'fix', t: 'เว็บไซต์', d: `ช่องเว็บไซต์เป็นแค่ ${esc(soc)} · ใส่หน้าเว็บ${N}จริงแทน ${C}เห็น${N === 'ร้าน' ? 'เมนู ' : 'บริการ '}ราคา รูป และกดติดต่อได้` }
     : { s: 'ok', t: 'เว็บไซต์', d: `มีเว็บไซต์ (${esc(new URL(d.website).hostname.replace(/^www\./, ''))})` });
   const n = d.reviews || 0;
   items.push(n >= 50 ? { s: 'ok', t: 'รีวิว', d: `${n} รีวิว · ขอรีวิวต่อเนื่องเพื่อให้อยู่อันดับต้น` }
-    : { s: 'fix', t: 'รีวิว', d: `มี ${n} รีวิว ร้านที่นำในย่านมักมี 50–100+ · วางป้าย QR ขอรีวิวที่เคาน์เตอร์ (ลิงก์ด้านล่าง)`, rq: true });
+    : { s: 'fix', t: 'รีวิว', d: `มี ${n} รีวิว ${N}ที่นำในย่านมักมี 50–100+ · วางป้าย QR ขอรีวิวที่เคาน์เตอร์ (ลิงก์ด้านล่าง)`, rq: true });
   items.push({ s: 'look', t: 'ที่อยู่และจุดสังเกต', d: `ตรวจว่าเลขที่ถูกต้อง และเติมจุดสังเกต เช่น ชื่ออาคาร หรือสถานีรถไฟฟ้า · ตอนนี้: ${esc(shortAddress(d.address))}` });
-  items.push({ s: 'look', t: 'คำอธิบายร้าน', d: 'เขียนคำอธิบาย 2–3 ประโยค: บริการหลัก · ย่าน · จุดเด่น (Google ไม่แสดงช่องนี้ผ่านระบบ ต้องเปิดดูในโปรไฟล์)' });
+  items.push({ s: 'look', t: `คำอธิบาย${N}`, d: 'เขียนคำอธิบาย 2–3 ประโยค: บริการหลัก · ย่าน · จุดเด่น (Google ไม่แสดงช่องนี้ผ่านระบบ ต้องเปิดดูในโปรไฟล์)' });
   items.push(d.photoCount >= 10 ? { s: 'ok', t: 'รูปภาพ', d: 'มีรูป 10 รูปขึ้นไป · เพิ่มรูปผลงานใหม่ทุกเดือน' }
-    : { s: 'fix', t: 'รูปภาพ', d: `มีรูป ${d.photoCount || 0} รูป · เพิ่มรูปหน้าร้าน บรรยากาศ ผลงาน และเมนูราคา` });
+    : { s: 'fix', t: 'รูปภาพ', d: `มีรูป ${d.photoCount || 0} รูป · เพิ่มรูปหน้า${N} บรรยากาศ ผลงาน และ${N === 'ร้าน' ? 'เมนู' : ''}ราคา` });
   return items;
 }
 
@@ -166,17 +166,19 @@ async function load() {
   const own = (d.photos || []).filter((p) => p.by && p.by === d.name);
   const photos = (own.length ? own : (d.photos || [])).concat((d.photos || []).filter((p) => !own.includes(p))).slice(0, 10);
   const reviews = (d.reviewList || []).filter((x) => x.text && x.rating >= 4);
-  const hi = highlights(d.reviewList || [], /คลินิก|ทันต|โรงพยาบาล|clinic|dent|doctor|hospital/i.test(`${(d.types || []).join(' ')} ${d.name || ''}`));
+  const clinic = /คลินิก|ทันต|โรงพยาบาล|clinic|dent|doctor|hospital/i.test(`${(d.types || []).join(' ')} ${d.name || ''}`);
+  const N = clinic ? 'คลินิก' : 'ร้าน', C = clinic ? 'คนไข้' : 'ลูกค้า';
+  const hi = highlights(d.reviewList || [], clinic);
   const near = nearTransit(d.reviewList || [], d.address);
   const goodT = (d.types || []).find((t) => GOOD_TYPES[t]);
   const kind = goodT ? GOOD_TYPES[goodT] : (d.types || []).includes('beautician') ? 'ร้านเสริมสวย' : (d.primaryType || '');
   const soc = d.website ? socialName(d.website) : null;
   const phone = (d.phone || '').replace(/\s+/g, '');
   const stars = (x) => '★'.repeat(Math.round(x || 0));
-  const items = audit(d);
+  const items = audit(d, N, C);
   const reviewLink = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(P)}`;
   $('app').innerHTML = `
-  ${PUBLIC || EMBED ? '' : '<p class="preview">เว็บร้านคุณ พร้อมแล้ว · ยังไม่เผยแพร่</p>'}
+  ${PUBLIC || EMBED ? '' : `<p class="preview">เว็บ${N}คุณ พร้อมแล้ว · ยังไม่เผยแพร่</p>`}
   <section class="hero">${photos[0] ? `<img src="${photoUrl(photos[0].name)}" alt="${esc(d.name)}">` : ''}
     <div class="t"><h1>${esc(d.name)}</h1><p>${esc([kind, near].filter(Boolean).join(' · '))}</p></div></section>
   <div class="body">
@@ -186,15 +188,15 @@ async function load() {
       <a class="act${phone ? '' : ' primary'}" data-a="map" href="${esc(d.mapsUrl)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>นำทาง</a>
       ${d.website ? `<a class="act" data-a="web" href="${esc(d.website)}" target="_blank" rel="noopener">${esc(soc || 'เว็บไซต์')}</a>` : ''}
     </div>
-    ${hi.length ? `<div class="why">${hi.map((h) => `<span>${esc(h)}</span>`).join('')}</div><p class="src">จากรีวิวลูกค้าบน Google</p>` : ''}
-    ${photos.length > 1 ? `<section><h2>ผลงานและบรรยากาศร้าน</h2><div class="gallery">${photos.slice(1).map((p, i) => `<img src="${photoUrl(p.name, 600)}" alt="รูปร้าน ${i + 2}" loading="lazy">`).join('')}</div></section>` : ''}
-    ${reviews.length ? `<section><h2>ลูกค้าพูดถึงร้าน</h2><div class="reviews">${reviews.map((x) => `<div class="rv"><p>“${esc(x.text.trim())}”</p><small><span class="stars">${stars(x.rating)}</span> · ${esc(x.by)} · ${esc(x.when)}</small></div>`).join('')}</div></section>` : ''}
+    ${hi.length ? `<div class="why">${hi.map((h) => `<span>${esc(h)}</span>`).join('')}</div><p class="src">จากรีวิว${C}บน Google</p>` : ''}
+    ${photos.length > 1 ? `<section><h2>ผลงานและบรรยากาศ${N}</h2><div class="gallery">${photos.slice(1).map((p, i) => `<img src="${photoUrl(p.name, 600)}" alt="รูป${N} ${i + 2}" loading="lazy">`).join('')}</div></section>` : ''}
+    ${reviews.length ? `<section><h2>${C}พูดถึง${N}</h2><div class="reviews">${reviews.map((x) => `<div class="rv"><p>“${esc(x.text.trim())}”</p><small><span class="stars">${stars(x.rating)}</span> · ${esc(x.by)} · ${esc(x.when)}</small></div>`).join('')}</div></section>` : ''}
     ${(d.hours || []).length ? `<section class="card"><h2>เวลาเปิด</h2><ul class="hours" id="hours">${hoursRows(d.hours)}</ul></section>` : ''}
     <section class="card"><h2>ที่ตั้ง</h2><div class="map"><iframe title="แผนที่ ${esc(d.name)}" src="https://maps.google.com/maps?q=${d.lat},${d.lng}&z=16&t=m&hl=th&output=embed"></iframe></div><p class="addr">${esc(shortAddress(d.address))}</p></section>
-    ${PUBLIC ? '' : `<section class="audit" id="audit"><h2>6 จุดบน Google Maps ที่เราจะช่วยแก้</h2><p class="lead">ทำให้ลูกค้าแถวร้านค้นเจอและติดต่อร้านได้ง่ายขึ้น</p>
-      <ol>${items.map((it, i) => `<li class="${it.s}"><span class="ic">${it.s === 'ok' ? '✓' : it.s === 'fix' ? '!' : '?'}</span><div><b>${i + 1}. ${it.t}</b><small>${it.d}</small>${it.rq ? `<div class="rq"><div class="qr" id="rq"></div><a href="${reviewLink}" target="_blank" rel="noopener">ลิงก์ขอรีวิวของร้าน</a></div>` : ''}</div></li>`).join('')}</ol>
+    ${PUBLIC ? '' : `<section class="audit" id="audit"><h2>6 จุดบน Google Maps ที่เราจะช่วยแก้</h2><p class="lead">ทำให้${C}แถว${N}ค้นเจอและติดต่อ${N}ได้ง่ายขึ้น</p>
+      <ol>${items.map((it, i) => `<li class="${it.s}"><span class="ic">${it.s === 'ok' ? '✓' : it.s === 'fix' ? '!' : '?'}</span><div><b>${i + 1}. ${it.t}</b><small>${it.d}</small>${it.rq ? `<div class="rq"><div class="qr" id="rq"></div><a href="${reviewLink}" target="_blank" rel="noopener">ลิงก์ขอรีวิวของ${N}</a></div>` : ''}</div></li>`).join('')}</ol>
     </section>`}
-    <p class="foot">หน้าร้านบน <img src="../../brand/bookease-logo.svg" alt="bookease"></p>
+    <p class="foot">หน้า${N}บน <img src="../../brand/bookease-logo.svg" alt="bookease"></p>
   </div>`;
   try { const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })).getDay(); const li = document.querySelector(`#hours li[data-d="${day}"]`); if (li) li.classList.add('today'); }
   catch (e) { console.error('[site] hours', e); }

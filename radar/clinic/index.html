@@ -59,10 +59,9 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
 .res{display:grid;grid-template-columns:30px 1fr;gap:6px 10px;padding:14px 0;border-top:1px solid #EEF0F4}.res:first-of-type{border-top:0}.res>b{font:800 18px Inter;color:#7C3AED}.res .t{font:700 17px Sarabun}.res>*:nth-child(n+3){grid-column:2}
 .res em{font:500 14px Sarabun;color:var(--ink3);font-style:normal}.res em b{color:var(--blue)}.own{border:1px solid var(--line);border-radius:12px;overflow:hidden;padding-bottom:12px}.own img{width:100%}.dash{margin:4px 18px 0;border:3px dashed var(--blue);border-radius:99px;color:var(--blue);font:800 16px/44px Sarabun;text-align:center}
 #qr{width:130px;height:130px}#qr img,#qr canvas{width:100%!important;height:auto!important}
-.ph{border:8px solid var(--ink);border-radius:30px;overflow:hidden;background:#F3F5F8;position:relative}.ph iframe,.a4 iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
+.ph{border:8px solid var(--ink);border-radius:30px;overflow:hidden;background:#F3F5F8;position:relative}.ph iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
 .go{display:block;margin-top:12px;font:800 17px Sarabun;text-decoration-color:#C9D3F8;text-underline-offset:4px}
 .last{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.last.one{grid-template-columns:1fr}.last .card{margin:0}
-.near{display:grid;grid-template-columns:300px 1fr;gap:26px;margin-top:14px}.a4{position:relative;overflow:hidden;width:300px;height:424px;border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .dark{background:var(--ink);color:#fff}.dark .h{font-size:24px}.two{margin:10px 0 16px}.two div{display:grid;grid-template-columns:42px 1fr;gap:2px 12px;padding:14px 0;border-top:1px solid #2A2A2A}.two div:first-child{border-top:0}.two b{font:800 22px Inter;color:#A78BFA}.two span{font:700 18px Sarabun}.two em{grid-column:2;font:500 14px Sarabun;color:#A3A3A3;font-style:normal}
 .aeo .q{display:grid;grid-template-columns:1fr 124px 124px;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.aeo .q div{padding:11px 14px;border-top:1px solid #EEF0F4;font-size:15px;display:flex;align-items:center}.aeo .q .hd{border-top:0;background:#F8F9FB;font:700 13px Sarabun;color:var(--ink3)}.aeo .q .c{justify-content:center;text-align:center;flex-direction:column;line-height:1.25}.aeo .q .qt{font-weight:600}.aeo .q .c b{font:800 18px Inter}.aeo .q .c b.y{color:#0B8A4A}.aeo .q .c b.n{color:#C2410C}.aeo .q .c span{font-size:12px;color:var(--ink3)}
 .aeo .sh{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}.aeo .sh figure{margin:0}.aeo .sh img{width:100%;display:block;border-radius:12px;border:1px solid var(--line)}.aeo .sh figcaption{font-size:13px;color:var(--ink3);margin-top:6px}
@@ -78,7 +77,7 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
 </head>
 <body>
 <main>
-  <div class="bar"><div class="l"><img src="../../brand/bookease-logo.svg" alt="bookease"><i></i>Shop Radar</div><form id="sf"><input id="sq" aria-label="ค้นหาร้านหรือคลินิก" placeholder="🔍 ชื่อคลินิก หรือลิงก์ Google Maps"></form></div>
+  <div class="bar"><div class="l"><img src="../../brand/bookease-logo.svg" alt="bookease"><i></i>Clinic Radar</div><form id="sf"><input id="sq" aria-label="ค้นหาร้านหรือคลินิก" placeholder="🔍 ชื่อคลินิก หรือลิงก์ Google Maps"></form></div>
   <section id="wait" class="wait"><div class="spin" aria-hidden="true"></div><b id="wt">กำลังดู Google Maps ของคุณ</b><span id="ws">ประมาณ 2 นาที</span></section>
   <section id="report" hidden></section>
 </main>
@@ -180,20 +179,6 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
       return R;
     } catch (e) { console.error('[radar] shop radar', e); return null; }
   }
-  const HOTEL = /hotel|lodging|inn$|guest_house|hostel|motel|bed_and_breakfast/, CONDO = /apartment|condominium/;
-  async function building(b) {
-    try {
-      const n = await post('/nearby', { lat: b.lat, lng: b.lng, type: 'lodging,hotel,apartment_building,apartment_complex,condominium_complex', radius: 800 });
-      const ok = (re) => (n.places || []).find((p) => p.id !== b.id && (p.reviews || 0) >= 10 && re.test(p.primaryType || '')); // nearest first
-      const h = ok(HOTEL), c = h ? null : ok(CONDO);
-      if (!h && !c) return null;
-      const out = { id: (h || c).id, hotel: !!h, code: '' };
-      const r = await fetch(`${API}/building/get`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ b: out.id }) });
-      if (r.ok) out.code = (await r.json()).code || '';
-      return out;
-    } catch (e) { console.error('[radar] building', e); return null; }
-  }
-
   /** One number, or the honest range, from the rounds. */
   function rankText(lists) {
     const got = lists.map((s) => s.rank).filter((x) => x != null);
@@ -214,7 +199,7 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
   }
 
   // AI answers (AEO) for one clinic: radar/clinic/aeo/<placeId>.json, written after asking ChatGPT and Google AI by hand.
-  // No file → the bottom stays as before (menu near the clinic).
+  // No file → no AI block (the SEO strip and the dark card stay).
   async function aeoData(pid) {
     try {
       const r = await fetch(`aeo/${encodeURIComponent(pid)}.json`, { cache: 'no-store' });
@@ -267,7 +252,8 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
     const rank = rankText(lists), worst = lists.length ? Math.max(...lists.map((s) => (s.rank == null ? 999 : s.rank))) : 999;
     const top3 = worst <= 3;
     const booking = !!(p.partner || p.linkRow);
-    const [sr, near, ai] = await Promise.all([shopRadar(pid, word, area), building(b), aeoData(pid)]);
+    // No hotel/condo menu for clinics (Art: "they don't need their menu to appear in hotels").
+    const [sr, ai] = await Promise.all([shopRadar(pid, word, area), aeoData(pid)]);
 
     // ── top ──
     const star = p.rating == null ? '' : p.rating === 5 ? '5 ดาวเต็ม' : p.rating >= 4.5 ? `${p.rating.toFixed(1)} ดาว` : '';
@@ -295,38 +281,35 @@ ${url}`)}`;
     const found = lists.some((s) => s.rank != null), fewShown = !found && seen < 40;
     const named = lists.length ? { term: r.term, big: found ? `อันดับ ${rank}` : fewShown ? 'ไม่เจอคลินิกคุณ' : `ไม่ติด ${seen} อันดับ`, cls: window.RadarMarket.tier(worst === 999 ? null : worst), note: fewShown ? `ใน ${seen} คลินิกที่ Google Maps แสดง · ค้น ${lists.length} รอบ` : `ค้นใน Google Maps ${lists.length} รอบ` } : null;
     const market = (R) => (R && R.keywords ? window.RadarMarket.html({
-      R, kind: 'clinic', mapId: 'map9', named, pushHref: line('อยากดันร้าน'),
+      R, kind: 'clinic', mapId: 'map9', named, pushHref: line('อยากดันคลินิก'),
       volNear: R.volume ? window.RadarVolume.nearShare(R.category && R.category.id, R.volume.total) : 0,
       typeSel: word ? `<select id="sw" aria-label="ประเภท">${opt(WORDS, word)}</select>` : `<span class="fix">${E(r.term)}</span>`,
-      areaSel: word ? `<select id="sa" aria-label="ย่าน">${opt(R.areas ? R.areas.map((a) => a.name) : [], area)}</select>` : '',
+      areaSel: word ? `<select id="sa" aria-label="ย่าน">${opt(R.areas ? R.areas.filter((a) => Number(a.km) <= 50).map((a) => a.name) : [], area)}</select>` : '',
     }) : '');
 
     // ── evidence · outcome ──
     const me = first.me;
     const evid = me && r.img.me
       ? `<div class="h">คุณอยู่ตรงไหนจริง ๆ</div><div class="ann"><img src="${pic('me.jpg')}" alt=""><div class="box${me.rank <= 3 ? ' bl' : ''}" style="top:${(me.top * 100).toFixed(2)}%;height:${(me.height * 100).toFixed(2)}%"><b>คุณอยู่ตรงนี้ · อันดับ ${me.rank}</b></div></div>`
-      : r.img.search ? `<div class="h">ลูกค้าเห็นร้านเหล่านี้ ยังไม่เห็นคุณ</div><div class="ann"><img src="${pic('search.jpg')}" alt=""></div>` : '';
+      : r.img.search ? `<div class="h">คนไข้เห็นคลินิกเหล่านี้ ยังไม่เห็นคุณ</div><div class="ann"><img src="${pic('search.jpg')}" alt=""></div>` : '';
     const own = r.img.own ? pic('own.jpg') : pic('head.jpg');
     const two = booking
       ? `<div class="res"><b>02</b><span class="t">จองจาก Google ได้แล้ว</span><div class="own"><img src="${own}" alt=""></div></div>`
-      : `<div class="res"><b>02</b><span class="t">ปุ่มจองบนหน้า Google</span><div class="own"><img src="${own}" alt=""><div class="dash">ปุ่มจองของคุณจะขึ้นตรงนี้</div></div><em><b>กดปุ่มนี้</b> → มาหน้าเว็บร้านคุณ</em></div>`;
+      : `<div class="res"><b>02</b><span class="t">ปุ่มจองบนหน้า Google</span><div class="own"><img src="${own}" alt=""><div class="dash">ปุ่มจองของคุณจะขึ้นตรงนี้</div></div><em><b>กดปุ่มนี้</b> → มาหน้าเว็บคลินิกคุณ</em></div>`;
     const site = `../site/?p=${encodeURIComponent(pid)}`;
-    const menu = near ? `../menu/?b=${encodeURIComponent(near.id)}&shop=${encodeURIComponent(pid)}&view=1` : '';
-    const guest = near ? (near.code ? `https://bookease.co/r/${near.code}` : `../directory/?b=${encodeURIComponent(near.id)}`) : '';
-    const kind = near && near.hotel ? 'โรงแรม' : 'คอนโด';
 
     $('report').innerHTML = `
-    <section class="card"><div style="display:flex;justify-content:space-between;gap:16px"><div><div class="eye">SHOP RADAR · ${E(thDay(r.checkedAt))}</div><h1>${E(name)}</h1><div style="margin-top:8px"><span class="chip">${E(word || r.term)}</span>${area ? ` &nbsp;<span class="mute">ย่าน${E(area)}</span>` : ''}</div></div>
+    <section class="card"><div style="display:flex;justify-content:space-between;gap:16px"><div><div class="eye">CLINIC RADAR · ${E(thDay(r.checkedAt))}</div><h1>${E(name)}</h1><div style="margin-top:8px"><span class="chip">${E(word || r.term)}</span>${area ? ` &nbsp;<span class="mute">ย่าน${E(area)}</span>` : ''}</div></div>
       <div class="acts"><button id="pdf">รายงาน PDF</button>${r.img.report ? `<a href="${pic('report.jpg')}" download="Radar-${E(name)}.jpg" target="_blank">ภาพส่ง LINE</a>` : ''}<button id="share">แชร์ลิงก์</button></div></div>
-      <div class="topg"><img class="shot" src="${pic(r.img.head ? 'head.jpg' : 'page.jpg')}" alt="หน้าร้านบน Google"><div><h2>${head}</h2>
+      <div class="topg"><img class="shot" src="${pic(r.img.head ? 'head.jpg' : 'page.jpg')}" alt="หน้าคลินิกบน Google"><div><h2>${head}</h2>
         <div class="st"><div>อันดับ <b class="${top3 ? '' : 'o'}">${E(rank)}</b></div><div>${p.rating == null ? 'ยังไม่มีดาว' : `<b>${p.rating.toFixed(1)}</b><i>★</i>`}</div><div><b class="${few ? 'o' : ''}">${(p.reviews || 0).toLocaleString()}</b> รีวิว</div></div>
         <div class="ck">${chk.map(([c, m, t]) => `<div><span class="dot ${c}">${m}</span>${t}</div>`).join('')}</div></div></div></section>
     <div id="mkw">${market(sr)}</div>
     <section class="card g3"><div>${evid}</div><div class="v"><div class="h">ทำแล้วได้แบบนี้</div><div class="res"><b>01</b><span class="t">QR ขอรีวิว ของคลินิกคุณ</span><div id="qr"></div><em>สแกนแล้วเขียนรีวิวได้ทันที</em></div>${two}</div>
-      <div class="v"><div class="h">${booking ? 'เว็บร้านคุณ' : 'กดจองแล้วมาที่นี่'}</div><div class="mute" style="margin:2px 0 10px">${booking ? 'ที่เราทำให้' : 'เว็บร้านคุณ ที่เราทำให้'}</div><div class="ph" style="height:400px" data-w="390" data-h="1300"><iframe src="${site}&embed=1" title="เว็บร้านคุณ"></iframe></div><a class="go" href="${site}" target="_blank" rel="noopener">เปิดเว็บร้านคุณ →</a><div class="mute">ยังไม่เผยแพร่</div></div></section>
+      <div class="v"><div class="h">${booking ? 'เว็บคลินิกคุณ' : 'กดจองแล้วมาที่นี่'}</div><div class="mute" style="margin:2px 0 10px">${booking ? 'ที่เราทำให้' : 'เว็บคลินิกคุณ ที่เราทำให้'}</div><div class="ph" style="height:400px" data-w="390" data-h="1300"><iframe src="${site}&embed=1" title="เว็บคลินิกคุณ"></iframe></div><a class="go" href="${site}" target="_blank" rel="noopener">เปิดเว็บคลินิกคุณ →</a><div class="mute">ยังไม่เผยแพร่</div></div></section>
     <div id="seo"></div>
-    <div class="last${ai ? ' ai' : near ? '' : ' one'}">${ai ? aeoHtml(ai) : near ? `<section class="card"><div class="h">บริการใกล้คุณ<small>เมนูวางใน${kind}ใกล้คลินิก ทำให้ฟรี</small></div><div class="near"><div class="a4" id="a4"><iframe src="${menu}" title="ตัวอย่างเมนู" width="1280" height="1400"></iframe></div><div><div style="font:700 16px Sarabun;margin-bottom:8px">${near.hotel ? 'แขก' : 'ลูกบ้าน'}สแกน QR แล้วเห็นแบบนี้</div><div class="ph" style="height:384px;width:216px" data-w="390" data-h="1300"><iframe id="guest" title="หน้าที่คนสแกนเห็น"></iframe></div></div></div><div class="cap">ตัวอย่างเมนูสำหรับ${kind}ใกล้คลินิกคุณ</div></section>` : ''}
-      <section class="card dark"><div class="h">2 เรื่องที่เราทำให้ก่อน</div><div class="two"><div><b>01</b><span>QR ขอรีวิว วางหน้าเคาน์เตอร์</span><em>ฟรี</em></div>${ai ? '<div><b>02</b><span>ถาม AI ให้ใหม่ทุกเดือน ส่งผลทาง LINE</span><em>ฟรี · ดูว่าชื่อคุณขึ้นมากขึ้นไหม</em></div>' : booking ? `<div><b>02</b><span>${near ? `เมนูวางใน${kind}ใกล้คลินิก` : 'เว็บของคลินิก'}</span><em>ฟรี</em></div>` : '<div><b>02</b><span>ปุ่มจองบนหน้า Google ต่อเข้า LINE</span><em>ผ่าน Dr.Ease</em></div>'}</div>
+    <div class="last${ai ? ' ai' : ' one'}">${ai ? aeoHtml(ai) : ''}
+      <section class="card dark"><div class="h">2 เรื่องที่เราทำให้ก่อน</div><div class="two"><div><b>01</b><span>QR ขอรีวิว วางหน้าเคาน์เตอร์</span><em>ฟรี</em></div>${ai ? '<div><b>02</b><span>ถาม AI ให้ใหม่ทุกเดือน ส่งผลทาง LINE</span><em>ฟรี · ดูว่าชื่อคุณขึ้นมากขึ้นไหม</em></div>' : booking ? '<div><b>02</b><span>เว็บของคลินิก</span><em>ฟรี</em></div>' : '<div><b>02</b><span>ปุ่มจองบนหน้า Google ต่อเข้า LINE</span><em>ผ่าน Dr.Ease</em></div>'}</div>
         <div class="cta"><a class="ln" href="${line('สนใจ Radar ของ')}" target="_blank" rel="noopener">LINE @drease</a><a class="tel" href="tel:0926414296">โทร 092-641-4296</a></div></section></div>
     <div class="foot">ข้อมูลจาก Google Maps · ${E(thDay(r.checkedAt))}</div>`;
     show('report');
@@ -347,7 +330,6 @@ ${url}`)}`;
       f.width = w; f.height = d.dataset.h; f.style.transform = `scale(${(d.clientWidth / w).toFixed(4)})`;
     });
     if (!(ai && ai.seo)) fillSeo(id);
-    if (near && !ai) { fitMenu($('a4')); openGuest($('guest'), guest, `../directory/?b=${encodeURIComponent(near.id)}`); }
     $('pdf').onclick = () => window.print();
     $('share').onclick = async () => {
       try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); $('share').textContent = 'คัดลอกแล้ว'; } }
@@ -365,33 +347,13 @@ ${url}`)}`;
       $('mkw').innerHTML = market(R);
       drawMarket(R);
     });
-    if (IMG) ready(near);
-  }
-  /** The guest page is on another host: make sure it answers before it is framed, else show our own list of the same place. */
-  async function openGuest(f, url, backup) {
-    for (let i = 0; i < 3; i++) {
-      try { await fetch(url, { mode: 'no-cors', cache: 'reload' }); f.src = url; f.dataset.ok = '1'; return; }
-      catch (e) { console.error('[radar] guest page', i + 1, e); await new Promise((r) => setTimeout(r, 1500)); }
-    }
-    f.src = backup; f.dataset.ok = '1';
-  }
-  /** The menu page is ours: show exactly its A4 sheet, whatever its place on the screen. */
-  function fitMenu(box, n = 0) {
-    const f = box.querySelector('iframe');
-    let page = null;
-    try { page = f.contentDocument && f.contentDocument.getElementById('page'); } catch (e) { console.error('[radar] menu frame', e); return; }
-    if (!page) { if (n < 60) setTimeout(() => fitMenu(box, n + 1), 500); else { console.error('[radar] menu did not load'); } return; }
-    const q = page.getBoundingClientRect(), s = box.clientWidth / q.width;
-    f.style.transform = `scale(${s.toFixed(4)}) translate(${-q.left}px,${-q.top}px)`;
-    box.style.height = `${Math.round(q.height * s)}px`;
-    box.dataset.ok = '1';
+    if (IMG) ready();
   }
   /** Tell the cloud browser when everything in the picture has loaded (or after 25 s at most). */
-  async function ready(near) {
+  async function ready() {
     const end = Date.now() + 25000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await Promise.all([...document.querySelectorAll('#report img')].map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
     if (document.fonts) await document.fonts.ready;
-    while (near && !($('a4').dataset.ok && $('guest').dataset.ok) && Date.now() < end) await wait(500);
     const map = document.querySelector('#map9 iframe');
     while (map && !map.dataset.ok && Date.now() < end) await wait(500);
     await wait(6000); // shop photos inside the frames
