@@ -66,6 +66,8 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
 .aeo .q{display:grid;grid-template-columns:1fr 124px 124px;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.aeo .q div{padding:11px 14px;border-top:1px solid #EEF0F4;font-size:15px;display:flex;align-items:center}.aeo .q .hd{border-top:0;background:#F8F9FB;font:700 13px Sarabun;color:var(--ink3)}.aeo .q .c{justify-content:center;text-align:center;flex-direction:column;line-height:1.25}.aeo .q .qt{font-weight:600}.aeo .q .c b{font:800 18px Inter}.aeo .q .c b.y{color:#0B8A4A}.aeo .q .c b.n{color:#C2410C}.aeo .q .c span{font-size:12px;color:var(--ink3)}
 .aeo .sh{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}.aeo .sh figure{margin:0}.aeo .sh img{width:100%;display:block;border-radius:12px;border:1px solid var(--line)}.aeo .sh figcaption{font-size:13px;color:var(--ink3);margin-top:6px}
 .aeo .seo{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.aeo .seo .sk{font:700 15px Sarabun}.aeo .seo .sk span{font:500 13px Sarabun;color:var(--ink3);margin-left:6px}.aeo .sg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin-top:10px}.aeo .sg div{background:#F8F9FB;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}.aeo .sg b{font:800 24px Inter;color:#067647}.aeo .sg .me b{color:#B42318;font:800 20px Sarabun}.aeo .sg span{font-size:13px;color:var(--ink3);line-height:1.35}
+.aeo .gk{display:grid;gap:8px;margin-top:14px}.aeo .gk>div{display:flex;gap:10px;align-items:flex-start;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.aeo .gk small{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.aeo .ask{margin-top:16px;border-radius:14px;background:#F5F3FF;padding:12px 14px}.aeo .ask .t{font:700 15px Sarabun}.aeo .ask ul{margin:8px 0 10px;padding-left:20px;font-size:15px}.aeo .ask a{display:inline-block;background:#06C755;color:#fff;font:700 15px Sarabun;border-radius:99px;padding:8px 16px;text-decoration:none}
 .last.ai{grid-template-columns:1.55fr 1fr;align-items:stretch}.last.ai .dark{display:flex;flex-direction:column}.last.ai .cta{margin-top:auto}
 .cta{display:flex;gap:12px}.cta a{flex:1;text-align:center;border-radius:99px;padding:13px 0;font:800 17px Sarabun;text-decoration:none}.ln{background:#06C755;color:#fff}.tel{background:#fff;color:var(--ink)}
 .foot{text-align:center;color:var(--ink3);font-size:13.5px;margin-top:22px}
@@ -199,7 +201,7 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
   }
 
   // AI answers (AEO) for one clinic: radar/clinic/aeo/<placeId>.json, written after asking ChatGPT and Google AI by hand.
-  // No file → no AI block (the SEO strip and the dark card stay).
+  // No file → geoHtml() (what AI reads, from this report).
   async function aeoData(pid) {
     try {
       const r = await fetch(`aeo/${encodeURIComponent(pid)}.json`, { cache: 'no-store' });
@@ -241,6 +243,17 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
     </section>`;
   }
 
+  // Every clinic without a hand-checked AI file: what ChatGPT / Google AI read before they name a clinic, from this
+  // report's own data (no AI answers are made up), and the questions we ask for them on LINE.
+  function geoHtml(x) {
+    const q = (x.word || 'คลินิก') + (x.area ? ` ${x.area}` : '');
+    return `<section class="card aeo"><div class="h">เมื่อคนไข้ถาม AI<small>ChatGPT และ Google AI อ่านอะไรก่อนแนะนำคลินิก</small></div>
+      <div class="gk">${x.rows.map(([c, m, t, d]) => `<div><span class="dot ${c}">${m}</span><div>${t}<small>${d}</small></div></div>`).join('')}</div>
+      <div class="ask"><div class="t">คำถามที่คนไข้พิมพ์ถาม AI</div><ul><li>${E(q)} ที่ไหนดี</li><li>แนะนำ${E(x.word || 'คลินิก')}${x.area ? `แถว${E(x.area)}` : 'ใกล้ฉัน'} รีวิวดี</li><li>${E(q)} จองออนไลน์ได้</li></ul>
+        <a href="${x.href}" target="_blank" rel="noopener">ให้เราถาม AI ให้ฟรี ส่งผลทาง LINE</a></div>
+    </section>`;
+  }
+
   async function render(v) {
     const r = v.result, p = r.place, b = v.base || {}, id = v.id, pid = b.id;
     const pic = (n) => `${API}/clinic/img?id=${id}&n=${n}`;
@@ -270,6 +283,17 @@ h2{font:800 27px/1.4 Sarabun}h2 u{text-decoration-color:var(--blue);text-underli
       booking ? ['g', '✓', 'จองจาก Google ได้'] : ['b', '!', 'ยังไม่มีปุ่มจองบน Google'],
       few ? ['w', '!', 'รีวิวยังน้อย'] : ['g', '✓', 'รีวิวเยอะ'],
     ];
+
+    const geo = ai ? null : {
+      word, area,
+      rows: [
+        p.website && !broken && !social(p.website) ? ['g', '✓', 'มีเว็บไซต์ของคลินิก', 'AI อ่านบริการ ราคา และหมอจากเว็บนี้']
+          : ['b', '!', p.website ? (broken ? 'เว็บไซต์เปิดไม่ได้' : `ลิงก์ไป ${social(p.website)} ไม่ใช่เว็บ`) : 'ยังไม่มีเว็บไซต์', 'AI ไม่มีหน้าให้อ่านว่าคลินิกทำอะไร ราคาเท่าไร'],
+        few ? ['w', '!', `รีวิว ${(p.reviews || 0).toLocaleString()} รีวิว น้อยกว่าคลินิกแถวนี้ (${mid})`, 'AI เลือกคลินิกที่มีรีวิวเยอะและพูดถึงบริการชัด']
+          : ['g', '✓', `รีวิว ${(p.reviews || 0).toLocaleString()} รีวิว${p.rating != null ? ` · ${p.rating.toFixed(1)} ดาว` : ''}`, 'AI ใช้รีวิวบน Google เป็นหลักฐาน'],
+        booking ? ['g', '✓', 'จองจาก Google ได้', 'คนไข้ที่ AI ส่งมากดจองได้ทันที'] : ['b', '!', 'ยังจองจาก Google ไม่ได้', 'AI แนะนำแล้ว คนไข้ยังต้องโทรหรือทักเอง'],
+      ],
+    };
 
     // ── market (radar/market.js, the same section as Shop Radar) ──
     const url = location.origin + location.pathname + `?r=${id}`;
@@ -308,7 +332,7 @@ ${url}`)}`;
     <section class="card g3"><div>${evid}</div><div class="v"><div class="h">ทำแล้วได้แบบนี้</div><div class="res"><b>01</b><span class="t">QR ขอรีวิว ของคลินิกคุณ</span><div id="qr"></div><em>สแกนแล้วเขียนรีวิวได้ทันที</em></div>${two}</div>
       <div class="v"><div class="h">${booking ? 'เว็บคลินิกคุณ' : 'กดจองแล้วมาที่นี่'}</div><div class="mute" style="margin:2px 0 10px">${booking ? 'ที่เราทำให้' : 'เว็บคลินิกคุณ ที่เราทำให้'}</div><div class="ph" style="height:400px" data-w="390" data-h="1300"><iframe src="${site}&embed=1" title="เว็บคลินิกคุณ"></iframe></div><a class="go" href="${site}" target="_blank" rel="noopener">เปิดเว็บคลินิกคุณ →</a><div class="mute">ยังไม่เผยแพร่</div></div></section>
     <div id="seo"></div>
-    <div class="last${ai ? ' ai' : ' one'}">${ai ? aeoHtml(ai) : ''}
+    <div class="last ai">${ai ? aeoHtml(ai) : geoHtml({ ...geo, href: line('อยากรู้ว่า AI แนะนำคลินิกฉันไหม') })}
       <section class="card dark"><div class="h">2 เรื่องที่เราทำให้ก่อน</div><div class="two"><div><b>01</b><span>QR ขอรีวิว วางหน้าเคาน์เตอร์</span><em>ฟรี</em></div>${ai ? '<div><b>02</b><span>ถาม AI ให้ใหม่ทุกเดือน ส่งผลทาง LINE</span><em>ฟรี · ดูว่าชื่อคุณขึ้นมากขึ้นไหม</em></div>' : booking ? '<div><b>02</b><span>เว็บของคลินิก</span><em>ฟรี</em></div>' : '<div><b>02</b><span>ปุ่มจองบนหน้า Google ต่อเข้า LINE</span><em>ผ่าน Dr.Ease</em></div>'}</div>
         <div class="cta"><a class="ln" href="${line('สนใจ Radar ของ')}" target="_blank" rel="noopener">LINE @drease</a><a class="tel" href="tel:0926414296">โทร 092-641-4296</a></div></section></div>
     <div class="foot">ข้อมูลจาก Google Maps · ${E(thDay(r.checkedAt))}</div>`;
