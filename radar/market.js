@@ -125,7 +125,7 @@
     // ── TOP 10 from the landmark, the shop marked where it sits ──
     const hubRank = R.area ? k.hubRank : k.centreRank;
     const meta = (p) => (p ? [p.rating != null ? `<span class="star">★ ${E(p.rating)}</span>` : '', p.reviews != null ? `${fmt(p.reviews)} รีวิว` : ''].filter(Boolean).join(' · ') : '');
-    const you = (pos, ok) => `<li class="you${ok ? ' ok' : ''}"><span class="pos">${E(pos)}</span><div class="nm">${E(s.name)}<span class="tag">${noun}คุณ</span><div class="meta">${meta(s)}</div></div>${o.pushHref ? `<a class="mk-push" href="${E(o.pushHref)}" target="_blank" rel="noopener" aria-label="ดัน${noun}ให้สูงขึ้น">${PUSH}ดันร้าน</a>` : web(s)}</li>`;
+    const you = (pos, ok) => `<li class="you${ok ? ' ok' : ''}"><span class="pos">${E(pos)}</span><div class="nm">${E(s.name)}<span class="tag">${noun}คุณ</span><div class="meta">${meta(s)}</div></div>${o.pushHref ? `<a class="mk-push" href="${E(o.pushHref)}" target="_blank" rel="noopener" aria-label="ดัน${noun}ให้สูงขึ้น">${PUSH}ดัน${noun}</a>` : web(s)}</li>`;
     const row = (id, i) => { const p = R.places[id]; return `<li class="${i < 3 ? 't3' : ''}${i >= 5 ? ' x' : ''}"><span class="pos">${i + 1}</span><div class="nm"><a href="${E(mapsLink(R, id))}" target="_blank" rel="noopener">${p ? E(p.name) : 'ดูใน Google Maps'}</a><div class="meta">${meta(p)}</div></div>${web(p)}</li>`; };
     const top10 = k.top10 || [];
     const list = top10.map((id, i) => (id === s.id ? you(i + 1, i < 3) : row(id, i)));
