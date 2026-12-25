@@ -1409,7 +1409,7 @@ export default {
         if (body.name !== undefined) rec.name = bldShortName(rec.gname || rec.name, body.name);
         rec.updatedAt = new Date().toISOString();
         await env.REPORTS.put(`bld/code/${rec.code}`, JSON.stringify(rec));
-        await env.REPORTS.delete(`dir/v4/${b}`); // the phone page shows the new paper shops at once
+        await env.REPORTS.delete(`dir/v5/${b}`); // the phone page shows the new paper shops at once
         return json(bldPublic(rec), 200, origin);
       }
 
@@ -1419,7 +1419,7 @@ export default {
       if (url.pathname === '/directory') {
         const b = String(body.b || '');
         if (!/^[A-Za-z0-9_-]{10,200}$/.test(b)) return json({ error: 'bad_place_id' }, 400, origin);
-        const key = `dir/v4/${b}`;
+        const key = `dir/v5/${b}`;
         const cached = env.REPORTS ? await env.REPORTS.get(key, 'json') : null;
         if (cached) return json(cached, 200, origin);
         if (!(await underDailyCap(env, request.url, 'find'))) return json({ error: 'full_today' }, 429, origin);
@@ -1427,12 +1427,14 @@ export default {
         if (!place || !place.location) return json({ error: 'not_found' }, 404, origin);
         const lat = place.location.latitude, lng = place.location.longitude;
         const TYPES = [['massage', 'spa'], ['hair_salon'], ['barber_shop'], ['nail_salon'], ['beauty_salon', 'beautician'],
-          ['skin_care_clinic'], ['dental_clinic'], ['physiotherapist'], ['gym', 'fitness_center', 'yoga_studio'], ['laundry']];
+          ['skin_care_clinic'], ['dental_clinic'], ['physiotherapist'], ['gym', 'fitness_center', 'yoga_studio'], ['laundry'], ['car_wash']];
         // Radius: 1 km; a quiet area with fewer than 8 good shops widens to 3 km, then 5 km, and stops there
         // (Art 2026-11-21: "ล็อคไว้ที่แค่ 5 กิโลเมตร" — farther is a drive, not "ร้านดีใกล้ตัว"; a farther shop a
         // hotel wants is put on its paper, and paper shops are always listed below).
         const RADII = [1000, 3000, 5000], ENOUGH = 8;
         const good = (p) => (p.userRatingCount || 0) >= 5 && (p.rating || 0) >= 4 && p.businessStatus !== 'CLOSED_PERMANENTLY';
+        // Petrol stations and garages list a car wash on the side: only a shop whose main type is car wash is kept.
+        const keepType = (p, i) => TYPES[i][0] !== 'car_wash' || p.primaryType === 'car_wash';
         let failed = 0, lists = [], radius = RADII[0];
         for (radius of RADII) {
           failed = 0;
@@ -1442,12 +1444,13 @@ export default {
               locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius } } })
             .catch((e) => { console.error('[directory] nearby', types.join(','), radius, e); failed += 1; return { places: [] }; })));
           const ids = new Set();
-          lists.forEach((r) => (r.places || []).forEach((p) => { if (p.id !== b && good(p)) ids.add(p.id); }));
+          // Car washes do not count towards ENOUGH, so a quiet area still widens for massage, hair and the rest as before.
+          lists.forEach((r, i) => { if (TYPES[i][0] !== 'car_wash') (r.places || []).forEach((p) => { if (p.id !== b && good(p)) ids.add(p.id); }); });
           if (ids.size >= ENOUGH) break;
         }
         const seen = new Map();
         lists.forEach((r, i) => (r.places || []).forEach((p) => {
-          if (p.id === b || seen.has(p.id) || p.businessStatus === 'CLOSED_PERMANENTLY') return;
+          if (p.id === b || seen.has(p.id) || p.businessStatus === 'CLOSED_PERMANENTLY' || !keepType(p, i)) return;
           const s2 = slim(p);
           const x = (s2.lng - lng) * 111320 * Math.cos(lat * Math.PI / 180), y = (s2.lat - lat) * 110540;
           seen.set(p.id, { id: s2.id, name: s2.name, rating: s2.rating, reviews: s2.reviews, mapsUrl: s2.mapsUrl,

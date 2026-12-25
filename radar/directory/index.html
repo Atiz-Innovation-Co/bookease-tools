@@ -76,6 +76,7 @@ const CATS = [
   { k: 'physio', th: 'กายภาพบำบัด', en: 'Physiotherapy', types: 'physiotherapist' },
   { k: 'fitness', th: 'ฟิตเนส · โยคะ', en: 'Gym & yoga', types: 'gym,fitness_center,yoga_studio' },
   { k: 'laundry', th: 'ซักรีด', en: 'Laundry', types: 'laundry' },
+  { k: 'carwash', th: 'ล้างรถ', en: 'Car wash', types: 'car_wash' },
 ];
 // Google's main type decides the group when we know it (a nail salon that also lists "spa" is a nail salon).
 const BY_PRIMARY = {
@@ -84,6 +85,7 @@ const BY_PRIMARY = {
   beauty_salon: 'beauty', beautician: 'beauty', makeup_artist: 'beauty',
   skin_care_clinic: 'clinic', dental_clinic: 'dental', dentist: 'dental', physiotherapist: 'physio',
   gym: 'fitness', fitness_center: 'fitness', yoga_studio: 'fitness', pilates_studio: 'fitness', laundry: 'laundry',
+  car_wash: 'carwash',
 };
 // Not service shops: hotels and resorts (their spa is for guests), and places that only list a service on the side.
 const SKIP_PRIMARY = new Set(['hotel', 'resort_hotel', 'lodging', 'guest_house', 'motel', 'coffee_shop', 'cafe', 'restaurant', 'bar', 'store', 'convenience_store', 'clothing_store', 'shopping_mall', 'real_estate_agency', 'tattoo_and_piercing_shop']);
@@ -120,7 +122,7 @@ async function post(path, body) {
 
 async function load() {
   if (!/^[A-Za-z0-9_-]{10,200}$/.test(B)) { $('app').innerHTML = '<p class="err">ไม่พบอาคาร · เปิดจากเมนูบริการรอบอาคาร</p>'; return; }
-  const key = `dir-pool-v1:${B}`;
+  const key = `dir-pool-v2:${B}`;
   let cached = null;
   try { cached = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { console.error('[dir] cache read', e); }
   let building, pool;
@@ -132,6 +134,7 @@ async function load() {
     const seen = new Map();
     CATS.forEach((c, i) => lists[i].forEach((p) => {
       if (p.id === B || seen.has(p.id) || SKIP_PRIMARY.has(p.primaryType)) return;
+      if (c.k === 'carwash' && p.primaryType !== 'car_wash') return; // petrol stations and garages list a car wash on the side
       seen.set(p.id, { id: p.id, name: p.name, rating: p.rating, reviews: p.reviews, photo: p.photo,
         cat: BY_PRIMARY[p.primaryType] || c.k, m: metres(building, p) });
     }));
