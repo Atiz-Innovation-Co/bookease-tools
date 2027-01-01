@@ -18,7 +18,10 @@ const call = (env, body, ip = '1.2.3.4') => worker.fetch(new Request('https://w/
 }), env, {});
 const good = { clinicId: 'ace-clinic', clinicName: 'Ace Clinic Thailand', area: 'วัฒนา', phone: '081-234-5678', contactName: 'คุณเอ', role: 'owner', page: '/directory/clinic/watthana/' };
 
-assert.equal(normaliseThaiPhone('081-234-5678'), '+66812345678');
+// one form for the same number, the one Atiz One stores, so repeat contacts do not become new leads
+for (const p of ['081-234-5678', '+66 81 234 5678', '+66 081 234 5678']) assert.equal(normaliseThaiPhone(p), '0812345678');
+assert.equal(normaliseThaiPhone('02-123-4567'), '021234567');
+assert.equal(normaliseThaiPhone('+65 9123 4567'), '+6591234567');
 assert.equal(normaliseThaiPhone('12'), null);
 
 // not configured -> 503, nothing sent
@@ -38,7 +41,7 @@ assert.equal(r.status, 200);
 assert.equal(sent.length, 1);
 assert.equal(sent[0].url, 'https://one.atiz.com/api/leads/capture');
 assert.equal(sent[0].headers['x-capture-secret'], 's3cret');
-assert.equal(sent[0].body.phone, '+66812345678');
+assert.equal(sent[0].body.phone, '0812345678');
 assert.equal(sent[0].body.product, 'Dr.Ease');
 assert.match(sent[0].body.text, /Ace Clinic Thailand \(วัฒนา\)/);
 assert.match(sent[0].body.text, /^อ้างสิทธิ์คลินิก/);

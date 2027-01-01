@@ -1081,10 +1081,12 @@ async function clinicPoints(env, url, id) {
 const ATIZ_ONE_CAPTURE = 'https://one.atiz.com/api/leads/capture';
 const CLAIM_PER_IP_DAY = 5;
 
+// Atiz One stores Thai numbers as 0xxxxxxxxx (phoneFromText in atiz-crm) and finds repeat contacts by
+// exact match, so send that form: a clinic that already wrote to us in LINE stays one lead.
 export function normaliseThaiPhone(raw) {
-  const d = String(raw || '').replace(/[^\d+]/g, '');
+  const d = String(raw || '').replace(/[^\d+]/g, '').replace(/^\+660?/, '0');
   if (/^\+\d{9,15}$/.test(d)) return d;
-  if (/^0\d{8,9}$/.test(d)) return '+66' + d.slice(1);
+  if (/^0\d{8,9}$/.test(d)) return d;
   return null;
 }
 
